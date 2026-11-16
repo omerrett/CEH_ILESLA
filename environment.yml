@@ -5,8 +5,6 @@ dependencies:
   - python=3.12
   - xarray
   - netcdf4
-  - cfgrib
-  - eccodes
   - dask
   - numpy
   - pandas
