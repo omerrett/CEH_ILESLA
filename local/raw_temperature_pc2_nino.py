@@ -55,8 +55,8 @@ def second_raw_temperature_pc(temperatures, latitudes, times):
     return raw_temperature_pc(temperatures, latitudes, times, component=2)
 
 
-def annual_nino34(nino_dataset):
-    """Average weekly Niño 3.4 anomalies into complete calendar years."""
+def weekly_nino34(nino_dataset):
+    """Read the dated weekly Niño 3.4 anomalies used by the PC notebooks."""
     time_var = nino_dataset.variables["TIME"]
     decoded = nc.num2date(
         time_var[:], units=time_var.units,
@@ -71,7 +71,15 @@ def annual_nino34(nino_dataset):
     if values.ndim != 1 or len(values) != len(dates):
         raise ValueError("NINO34 must have one value per weekly date")
 
-    weekly = pd.Series(values, index=dates).sort_index()
+    weekly = pd.Series(values, index=dates, name="Niño 3.4").sort_index()
+    if weekly.index.has_duplicates:
+        raise ValueError("Niño 3.4 has duplicate weekly dates")
+    return weekly
+
+
+def annual_nino34(nino_dataset):
+    """Average weekly Niño 3.4 anomalies into complete calendar years."""
+    weekly = weekly_nino34(nino_dataset)
     annual = weekly.resample("YS").agg(["mean", "count"])
     # A complete weekly year contains 52 or 53 observations. This removes
     # the partial first and last years of the index.
