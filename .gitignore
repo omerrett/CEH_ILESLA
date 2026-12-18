@@ -20,6 +20,8 @@ __pycache__/
 *.grib
 *.grb
 *.zarr/
+*.csv
+*.gz
 
 # Images
 *.png
